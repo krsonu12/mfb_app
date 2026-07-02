@@ -17,18 +17,19 @@ class SchemeListLoading extends SchemeListState {
 }
 
 class SchemeListLoaded extends SchemeListState {
-  /// All schemes fetched so far (grows with each load-more).
+  /// Every scheme fetched from the server so far (unfiltered accumulation).
   final List<SchemeEntity> allSchemes;
 
-  /// Filtered slice shown in the UI (respects search query).
+  /// What is actually rendered — filtered from [allSchemes] by [searchQuery].
   final List<SchemeEntity> filteredSchemes;
 
+  /// The active search query (empty = no filter).
   final String searchQuery;
 
-  /// The offset to use for the next API call (?offset=N).
+  /// Offset for the NEXT server request.
   final int nextOffset;
 
-  /// False when the last page returned fewer items than the page size.
+  /// False once a page comes back with fewer items than the page size.
   final bool hasMore;
 
   /// True while a load-more request is in flight.

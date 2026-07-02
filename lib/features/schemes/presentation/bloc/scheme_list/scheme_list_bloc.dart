@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mfb_app/core/constants/app_constants.dart';
+import 'package:mfb_app/features/schemes/domain/entities/scheme_entity.dart';
 import 'package:mfb_app/features/schemes/domain/usecases/get_schemes_usecase.dart';
 import 'scheme_list_event.dart';
 import 'scheme_list_state.dart';
@@ -13,7 +14,61 @@ class SchemeListBloc extends Bloc<SchemeListEvent, SchemeListState> {
     on<SchemeListSearchChanged>(_onSearchChanged);
   }
 
-  // ── Initial fetch (offset 0) ──────────────────────────────────────────────
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  List<SchemeEntity> _applyFilter(List<SchemeEntity> schemes, String query) {
+    final q = query.toLowerCase().trim();
+    if (q.isEmpty) return schemes;
+    return schemes
+        .where(
+          (s) =>
+              s.schemeName.toLowerCase().contains(q) ||
+              s.schemeCode.toString().contains(q),
+        )
+        .toList();
+  }
+
+  /// Fetches pages from [offset] until [filteredSchemes] reaches
+  /// [minFilteredCount] or there are no more pages.
+  /// Emits intermediate loading states so the UI spinner stays visible.
+  Future<SchemeListLoaded> _fetchUntilEnough({
+    required Emitter<SchemeListState> emit,
+    required SchemeListLoaded current,
+    required int minFilteredCount,
+  }) async {
+    var state = current;
+
+    while (state.hasMore &&
+        state.filteredSchemes.length < minFilteredCount &&
+        !isClosed) {
+      emit(state.copyWith(isLoadingMore: true));
+
+      final (newSchemes, failure) = await _getSchemesUseCase(
+        offset: state.nextOffset,
+        limit: AppConstants.schemesPageSize,
+      );
+
+      if (failure != null || newSchemes == null) {
+        state = state.copyWith(isLoadingMore: false);
+        break;
+      }
+
+      final mergedAll = [...state.allSchemes, ...newSchemes];
+      final mergedFiltered = _applyFilter(mergedAll, state.searchQuery);
+
+      state = state.copyWith(
+        allSchemes: mergedAll,
+        filteredSchemes: mergedFiltered,
+        nextOffset: state.nextOffset + newSchemes.length,
+        hasMore: newSchemes.length >= AppConstants.schemesPageSize,
+        isLoadingMore: false,
+      );
+    }
+
+    return state;
+  }
+
+  // ── Initial fetch ─────────────────────────────────────────────────────────
 
   Future<void> _onFetch(
     SchemeListFetchRequested event,
@@ -37,13 +92,12 @@ class SchemeListBloc extends Bloc<SchemeListEvent, SchemeListState> {
         allSchemes: loaded,
         filteredSchemes: loaded,
         nextOffset: loaded.length,
-        // If the first page is already smaller than the limit, nothing more to load.
         hasMore: loaded.length >= AppConstants.schemesPageSize,
       ),
     );
   }
 
-  // ── Load next page ────────────────────────────────────────────────────────
+  // ── Load more (scroll trigger) ────────────────────────────────────────────
 
   Future<void> _onLoadMore(
     SchemeListLoadMoreRequested event,
@@ -53,55 +107,45 @@ class SchemeListBloc extends Bloc<SchemeListEvent, SchemeListState> {
     if (current is! SchemeListLoaded) return;
     if (!current.hasMore || current.isLoadingMore) return;
 
-    // While searching, we don't paginate — the user sees filtered results.
-    if (current.searchQuery.isNotEmpty) return;
-
-    emit(current.copyWith(isLoadingMore: true));
-
-    final (newSchemes, failure) = await _getSchemesUseCase(
-      offset: current.nextOffset,
-      limit: AppConstants.schemesPageSize,
+    final next = await _fetchUntilEnough(
+      emit: emit,
+      current: current,
+      // Load at least one full page worth of filtered results.
+      minFilteredCount:
+          current.filteredSchemes.length + AppConstants.schemesPageSize,
     );
 
-    if (failure != null) {
-      emit(current.copyWith(isLoadingMore: false));
-      return;
-    }
-
-    final incoming = newSchemes ?? [];
-    final merged = [...current.allSchemes, ...incoming];
-
-    emit(
-      current.copyWith(
-        allSchemes: merged,
-        filteredSchemes: merged,
-        nextOffset: current.nextOffset + incoming.length,
-        hasMore: incoming.length >= AppConstants.schemesPageSize,
-        isLoadingMore: false,
-      ),
-    );
+    emit(next);
   }
 
-  // ── Search / filter ───────────────────────────────────────────────────────
+  // ── Search ────────────────────────────────────────────────────────────────
 
-  void _onSearchChanged(
+  Future<void> _onSearchChanged(
     SchemeListSearchChanged event,
     Emitter<SchemeListState> emit,
-  ) {
+  ) async {
     final current = state;
     if (current is! SchemeListLoaded) return;
 
-    final query = event.query.toLowerCase().trim();
-    final filtered = query.isEmpty
-        ? current.allSchemes
-        : current.allSchemes
-              .where(
-                (s) =>
-                    s.schemeName.toLowerCase().contains(query) ||
-                    s.schemeCode.toString().contains(query),
-              )
-              .toList();
+    // Apply filter immediately on what we already have.
+    final immediateFiltered = _applyFilter(current.allSchemes, event.query);
+    var updated = current.copyWith(
+      filteredSchemes: immediateFiltered,
+      searchQuery: event.query,
+    );
+    emit(updated);
 
-    emit(current.copyWith(filteredSchemes: filtered, searchQuery: event.query));
+    // If the result is too sparse, keep fetching more pages automatically
+    // so the list fills up without requiring the user to scroll.
+    if (event.query.trim().isNotEmpty &&
+        updated.filteredSchemes.length < AppConstants.schemesPageSize &&
+        updated.hasMore) {
+      updated = await _fetchUntilEnough(
+        emit: emit,
+        current: updated,
+        minFilteredCount: AppConstants.schemesPageSize,
+      );
+      emit(updated);
+    }
   }
 }

@@ -170,7 +170,15 @@ class _SchemeListViewState extends State<_SchemeListView> {
 
   Widget _buildList(BuildContext context, SchemeListLoaded state) {
     final schemes = state.filteredSchemes;
+    final showLoadingFooter = state.isLoadingMore;
+    final showEndOfResults = !state.hasMore && schemes.isNotEmpty;
 
+    // Auto-fetching in the background after a search typed — show full spinner.
+    if (schemes.isEmpty && state.isLoadingMore) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    // Truly empty — no matches even after exhausting all pages.
     if (schemes.isEmpty) {
       return Center(
         child: Column(
@@ -191,18 +199,34 @@ class _SchemeListViewState extends State<_SchemeListView> {
       );
     }
 
+    // +1 for the footer (loading spinner or "end of results" label).
+    final itemCount =
+        schemes.length + (showLoadingFooter || showEndOfResults ? 1 : 0);
+
     return ListView.separated(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      // +1 for the load-more indicator at the bottom.
-      itemCount: schemes.length + (state.isLoadingMore ? 1 : 0),
+      itemCount: itemCount,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        // Loading indicator at the very end.
+        // Footer row.
         if (index == schemes.length) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: CircularProgressIndicator()),
+          if (showLoadingFooter) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                'All schemes loaded',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           );
         }
 
