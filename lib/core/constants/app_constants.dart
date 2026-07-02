@@ -11,7 +11,7 @@ class AppConstants {
   static const String authTokenKey = 'auth_token';
 
   // Dummy token used on successful login
-  static const String dummyAuthToken = 'mfb_dummy_token_2024';
+  static const String dummyAuthToken = 'mfb_dummy_token';
 
   static const double minInvestAmount = 100.0;
 

@@ -27,12 +27,6 @@ class UnauthorizedFailure extends Failure {
   ]);
 }
 
-class ParseFailure extends Failure {
-  const ParseFailure([
-    super.message = 'Failed to parse data. Please try again.',
-  ]);
-}
-
 class UnknownFailure extends Failure {
   const UnknownFailure([
     super.message = 'Something went wrong. Please try again.',
