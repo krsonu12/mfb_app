@@ -13,9 +13,12 @@ class SchemeRepositoryImpl implements SchemeRepository {
   const SchemeRepositoryImpl(this._datasource);
 
   @override
-  Future<(List<SchemeEntity>?, Failure?)> getSchemes() async {
+  Future<(List<SchemeEntity>?, Failure?)> getSchemes({
+    int offset = 0,
+    int limit = 20,
+  }) async {
     try {
-      final dtos = await _datasource.getSchemes();
+      final dtos = await _datasource.getSchemes(offset: offset, limit: limit);
       final entities = SchemeMapper.toEntityList(dtos);
       return (entities, null);
     } on DioException catch (e) {

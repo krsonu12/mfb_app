@@ -19,3 +19,8 @@ class SchemeListSearchChanged extends SchemeListEvent {
   @override
   List<Object?> get props => [query];
 }
+
+/// Fired when the user scrolls near the bottom of the list.
+class SchemeListLoadMoreRequested extends SchemeListEvent {
+  const SchemeListLoadMoreRequested();
+}

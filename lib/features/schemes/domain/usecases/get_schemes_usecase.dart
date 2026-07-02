@@ -7,7 +7,10 @@ class GetSchemesUseCase {
 
   const GetSchemesUseCase(this._repository);
 
-  Future<(List<SchemeEntity>?, Failure?)> call() async {
-    return _repository.getSchemes();
+  Future<(List<SchemeEntity>?, Failure?)> call({
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    return _repository.getSchemes(offset: offset, limit: limit);
   }
 }

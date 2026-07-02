@@ -6,7 +6,13 @@ import '../dto/scheme_dto.dart';
 import '../dto/scheme_detail_dto.dart';
 
 abstract class SchemeRemoteDatasource {
-  Future<List<SchemeDto>> getSchemes();
+  /// Fetches a page of schemes using server-side pagination.
+  /// [offset] is the number of items to skip; [limit] is the page size.
+  Future<List<SchemeDto>> getSchemes({
+    int offset = 0,
+    int limit = AppConstants.schemesPageSize,
+  });
+
   Future<SchemeDetailDto> getSchemeDetail(int schemeCode);
 }
 
@@ -16,9 +22,15 @@ class SchemeRemoteDatasourceImpl implements SchemeRemoteDatasource {
   const SchemeRemoteDatasourceImpl(this._dio);
 
   @override
-  Future<List<SchemeDto>> getSchemes() async {
+  Future<List<SchemeDto>> getSchemes({
+    int offset = 0,
+    int limit = AppConstants.schemesPageSize,
+  }) async {
     try {
-      final response = await _dio.get(AppConstants.mfListEndpoint);
+      final response = await _dio.get(
+        AppConstants.mfListEndpoint,
+        queryParameters: {'limit': limit, 'offset': offset},
+      );
       final list = response.data as List<dynamic>;
       return list
           .map((e) => SchemeDto.fromJson(e as Map<String, dynamic>))
@@ -27,6 +39,7 @@ class SchemeRemoteDatasourceImpl implements SchemeRemoteDatasource {
       final failure = ErrorMapper.fromDioException(e);
       throw ParseException(failure.message);
     } catch (e) {
+      if (e is ParseException) rethrow;
       throw const ParseException('Failed to load schemes.');
     }
   }

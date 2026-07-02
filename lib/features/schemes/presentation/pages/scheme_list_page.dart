@@ -46,10 +46,28 @@ class _SchemeListView extends StatefulWidget {
 
 class _SchemeListViewState extends State<_SchemeListView> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    // Trigger load-more when within 200px of the bottom.
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      context.read<SchemeListBloc>().add(const SchemeListLoadMoreRequested());
+    }
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
     super.dispose();
   }
 
@@ -174,10 +192,20 @@ class _SchemeListViewState extends State<_SchemeListView> {
     }
 
     return ListView.separated(
+      controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      itemCount: schemes.length,
+      // +1 for the load-more indicator at the bottom.
+      itemCount: schemes.length + (state.isLoadingMore ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
+        // Loading indicator at the very end.
+        if (index == schemes.length) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
         final scheme = schemes[index];
         return SchemeListItem(
           scheme: scheme,

@@ -15,4 +15,7 @@ class AppConstants {
   static const String dummyAuthToken = 'mfb_dummy_token_2024';
 
   static const double minInvestAmount = 100.0;
+
+  /// Number of schemes loaded per page.
+  static const int schemesPageSize = 20;
 }
