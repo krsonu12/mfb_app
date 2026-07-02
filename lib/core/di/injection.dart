@@ -1,12 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/dio_client.dart';
-import '../storage/preferences_service.dart';
 import '../storage/secure_storage_service.dart';
-import '../theme/bloc/theme_bloc.dart';
 import '../../features/auth/data/datasources/auth_local_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -26,8 +23,6 @@ final GetIt sl = GetIt.instance;
 
 Future<void> configureDependencies() async {
   // --- External ---
-  final sharedPrefs = await SharedPreferences.getInstance();
-  sl.registerLazySingleton<SharedPreferences>(() => sharedPrefs);
   sl.registerLazySingleton<FlutterSecureStorage>(
     () => const FlutterSecureStorage(
       aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -36,15 +31,9 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton<Dio>(() => DioClient.createDio());
 
   // --- Core Services ---
-  sl.registerLazySingleton<PreferencesService>(
-    () => PreferencesService(sl<SharedPreferences>()),
-  );
   sl.registerLazySingleton<SecureStorageService>(
     () => SecureStorageService(sl<FlutterSecureStorage>()),
   );
-
-  // --- Theme ---
-  sl.registerFactory<ThemeBloc>(() => ThemeBloc(sl<PreferencesService>()));
 
   // --- Auth ---
   sl.registerLazySingleton<AuthLocalDatasource>(

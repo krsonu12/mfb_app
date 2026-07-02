@@ -9,7 +9,6 @@ class AppConstants {
   static const Duration receiveTimeout = Duration(seconds: 15);
 
   static const String authTokenKey = 'auth_token';
-  static const String themeModeKey = 'theme_mode';
 
   // Dummy token used on successful login
   static const String dummyAuthToken = 'mfb_dummy_token_2024';

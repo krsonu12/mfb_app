@@ -4,9 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mfb_app/features/schemes/presentation/bloc/scheme_list/scheme_list_event.dart';
 import 'package:mfb_app/features/schemes/presentation/bloc/scheme_list/scheme_list_state.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/theme/bloc/theme_bloc.dart';
-import '../../../../core/theme/bloc/theme_event.dart';
-import '../../../../core/theme/bloc/theme_state.dart';
 import '../../../../core/widgets/app_error_widget.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -28,9 +25,6 @@ class SchemeListPage extends StatelessWidget {
               sl<SchemeListBloc>()..add(const SchemeListFetchRequested()),
         ),
         BlocProvider(create: (_) => sl<AuthBloc>()),
-        BlocProvider(
-          create: (_) => sl<ThemeBloc>()..add(const LoadThemeEvent()),
-        ),
       ],
       child: const _SchemeListView(),
     );
@@ -95,18 +89,6 @@ class _SchemeListViewState extends State<_SchemeListView> {
     return AppBar(
       title: const Text('Mutual Funds'),
       actions: [
-        BlocBuilder<ThemeBloc, ThemeState>(
-          builder: (context, state) => IconButton(
-            icon: Icon(
-              state.themeMode == ThemeMode.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
-            ),
-            onPressed: () =>
-                context.read<ThemeBloc>().add(const ToggleThemeEvent()),
-            tooltip: 'Toggle theme',
-          ),
-        ),
         IconButton(
           icon: const Icon(Icons.logout_rounded),
           onPressed: () =>
