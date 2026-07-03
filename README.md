@@ -68,22 +68,41 @@ All data comes from the free [mfapi.in](https://api.mfapi.in) API.
 
 ---
 
-## Getting Started
+## Running Locally
 
-**Prerequisites:** Flutter SDK `^3.11.5`
+**Prerequisites**
+- Flutter SDK `^3.11.5` — [install guide](https://docs.flutter.dev/get-started/install)
+- Dart SDK (bundled with Flutter)
+- A connected device or running emulator/simulator
 
 ```bash
-# Install dependencies
+# 1. Clone the repo
+git clone git@github.com:krsonu12/mfb_app.git
+cd mfb_app
+
+# 2. Install dependencies
 flutter pub get
 
-# Run code generation (DTOs / freezed models)
+# 3. Generate freezed / json_serializable code
 dart run build_runner build --delete-conflicting-outputs
 
-# Run the app
+# 4. Run on your target device
 flutter run
 ```
 
+To list available devices first:
+```bash
+flutter devices
+flutter run -d <device-id>
+```
+
+To build a release APK:
+```bash
+flutter build apk --release
+```
+
 ---
+
 
 ## Login Credentials
 
