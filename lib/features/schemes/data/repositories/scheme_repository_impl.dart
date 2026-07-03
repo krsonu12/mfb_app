@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/network/error_mapper.dart';
 import '../../domain/entities/scheme_entity.dart';
@@ -19,12 +20,13 @@ class SchemeRepositoryImpl implements SchemeRepository {
   }) async {
     try {
       final dtos = await _datasource.getSchemes(offset: offset, limit: limit);
-      final entities = SchemeMapper.toEntityList(dtos);
-      return (entities, null);
+      return (SchemeMapper.toEntityList(dtos), null);
     } on DioException catch (e) {
       return (null, ErrorMapper.fromDioException(e));
-    } catch (e) {
-      return (null, UnknownFailure(e.toString()));
+    } on ParseException catch (e) {
+      return (null, UnknownFailure(e.message));
+    } catch (_) {
+      return (null, const UnknownFailure());
     }
   }
 
@@ -34,12 +36,13 @@ class SchemeRepositoryImpl implements SchemeRepository {
   ) async {
     try {
       final dto = await _datasource.getSchemeDetail(schemeCode);
-      final entity = SchemeMapper.detailToEntity(dto, schemeCode);
-      return (entity, null);
+      return (SchemeMapper.detailToEntity(dto, schemeCode), null);
     } on DioException catch (e) {
       return (null, ErrorMapper.fromDioException(e));
-    } catch (e) {
-      return (null, UnknownFailure(e.toString()));
+    } on ParseException catch (e) {
+      return (null, UnknownFailure(e.message));
+    } catch (_) {
+      return (null, const UnknownFailure());
     }
   }
 }
