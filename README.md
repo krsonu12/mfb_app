@@ -1,17 +1,93 @@
-# mfb_app
+# MF Browser
 
-A new Flutter project.
+A Flutter app for browsing and exploring Indian mutual fund schemes using the [mfapi.in](https://mfapi.in) public API.
+
+---
+
+## Features
+
+- **Login** — mock authentication (any email + password with 6+ characters)
+- **Scheme list** — paginated list of mutual fund schemes, 20 at a time via server-side `limit`/`offset`
+- **Search** — real-time filtering with automatic load-more when results are sparse
+- **Scheme detail** — NAV history and fund metadata for any selected scheme
+- **Secure session** — auth token stored in device secure storage; session persists across restarts
+
+---
+
+## Tech Stack
+
+| Layer | Library |
+|---|---|
+| State management | `flutter_bloc` + `equatable` |
+| Networking | `dio` |
+| Navigation | `go_router` |
+| Dependency injection | `get_it` |
+| Secure storage | `flutter_secure_storage` |
+| UI shimmer | `shimmer` |
+| Code generation | `freezed` + `json_serializable` |
+
+---
+
+## Architecture
+
+Clean Architecture with feature-based folder structure:
+
+```
+lib/
+├── core/
+│   ├── constants/       # App-wide constants (base URL, page size, etc.)
+│   ├── di/              # GetIt dependency injection setup
+│   ├── errors/          # Failures and exceptions
+│   ├── network/         # Dio client and interceptors
+│   ├── storage/         # Secure storage service
+│   ├── theme/           # App colors and theme data
+│   ├── utils/           # Validators and helpers
+│   └── widgets/         # Shared widgets (error, loading)
+├── features/
+│   ├── auth/
+│   │   ├── data/        # Local datasource, repository impl
+│   │   ├── domain/      # Entities, repository interface, use cases
+│   │   └── presentation/# AuthBloc, login page and form
+│   └── schemes/
+│       ├── data/        # Remote datasource (mfapi.in), DTOs, mappers
+│       ├── domain/      # Entities, repository interface, use cases
+│       └── presentation/# SchemeListBloc, SchemeDetailBloc, pages, widgets
+└── routes/              # GoRouter configuration
+```
+
+---
+
+## API
+
+All data comes from the free [mfapi.in](https://api.mfapi.in) API.
+
+| Endpoint | Description |
+|---|---|
+| `GET /mf?limit=20&offset=0` | Paginated list of all schemes |
+| `GET /mf/{schemeCode}` | NAV history and details for a scheme |
+
+---
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+**Prerequisites:** Flutter SDK `^3.11.5`
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+# Install dependencies
+flutter pub get
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+# Run code generation (DTOs / freezed models)
+dart run build_runner build --delete-conflicting-outputs
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# Run the app
+flutter run
+```
+
+---
+
+## Login Credentials
+
+This app uses mock authentication — no real backend.
+
+- **Email:** any valid email address
+- **Password:** any password with 6 or more characters

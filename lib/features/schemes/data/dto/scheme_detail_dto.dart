@@ -1,57 +1,45 @@
-class NavEntryDto {
-  final String date;
-  final String nav;
+// ignore_for_file: invalid_annotation_target
 
-  const NavEntryDto({required this.date, required this.nav});
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  factory NavEntryDto.fromJson(Map<String, dynamic> json) {
-    return NavEntryDto(
-      date: json['date'] as String,
-      nav: json['nav'] as String,
-    );
-  }
+part 'scheme_detail_dto.freezed.dart';
+part 'scheme_detail_dto.g.dart';
+
+// scheme_code can come back as int or String from the API.
+String _schemeCodeFromJson(dynamic value) => value?.toString() ?? '';
+
+@freezed
+class NavEntryDto with _$NavEntryDto {
+  const factory NavEntryDto({required String date, required String nav}) =
+      _NavEntryDto;
+
+  factory NavEntryDto.fromJson(Map<String, dynamic> json) =>
+      _$NavEntryDtoFromJson(json);
 }
 
-class SchemeMetaDto {
-  final String fundHouse;
-  final String schemeType;
-  final String schemeCategory;
-  final String schemeCode;
-  final String schemeName;
+@freezed
+class SchemeMetaDto with _$SchemeMetaDto {
+  const factory SchemeMetaDto({
+    @JsonKey(name: 'fund_house') @Default('') String fundHouse,
+    @JsonKey(name: 'scheme_type') @Default('') String schemeType,
+    @JsonKey(name: 'scheme_category') @Default('') String schemeCategory,
+    @JsonKey(name: 'scheme_code', fromJson: _schemeCodeFromJson)
+    @Default('')
+    String schemeCode,
+    @JsonKey(name: 'scheme_name') @Default('') String schemeName,
+  }) = _SchemeMetaDto;
 
-  const SchemeMetaDto({
-    required this.fundHouse,
-    required this.schemeType,
-    required this.schemeCategory,
-    required this.schemeCode,
-    required this.schemeName,
-  });
-
-  factory SchemeMetaDto.fromJson(Map<String, dynamic> json) {
-    return SchemeMetaDto(
-      fundHouse: json['fund_house'] as String? ?? '',
-      schemeType: json['scheme_type'] as String? ?? '',
-      schemeCategory: json['scheme_category'] as String? ?? '',
-      schemeCode: json['scheme_code']?.toString() ?? '',
-      schemeName: json['scheme_name'] as String? ?? '',
-    );
-  }
+  factory SchemeMetaDto.fromJson(Map<String, dynamic> json) =>
+      _$SchemeMetaDtoFromJson(json);
 }
 
-class SchemeDetailDto {
-  final SchemeMetaDto meta;
-  final List<NavEntryDto> data;
+@freezed
+class SchemeDetailDto with _$SchemeDetailDto {
+  const factory SchemeDetailDto({
+    required SchemeMetaDto meta,
+    required List<NavEntryDto> data,
+  }) = _SchemeDetailDto;
 
-  const SchemeDetailDto({required this.meta, required this.data});
-
-  factory SchemeDetailDto.fromJson(Map<String, dynamic> json) {
-    final metaJson = json['meta'] as Map<String, dynamic>? ?? {};
-    final dataList = json['data'] as List<dynamic>? ?? [];
-    return SchemeDetailDto(
-      meta: SchemeMetaDto.fromJson(metaJson),
-      data: dataList
-          .map((e) => NavEntryDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
-  }
+  factory SchemeDetailDto.fromJson(Map<String, dynamic> json) =>
+      _$SchemeDetailDtoFromJson(json);
 }
